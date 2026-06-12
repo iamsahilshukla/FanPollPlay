@@ -12,8 +12,9 @@ export class ParticipantsController {
 
   @Get()
   @UseGuards(AdminJwtGuard)
-  listParticipants(@Param('poolId') poolId: string) {
-    return this.participants.listAll(poolId);
+  async listParticipants(@Param('poolId') poolId: string) {
+    const all = await this.participants.listAll(poolId);
+    return all.map(({ token: _token, ...safe }) => safe);
   }
 
   @Get('submission-status/:matchId')
@@ -27,10 +28,13 @@ export class ParticipantsController {
       this.picks.getAllPicksForMatch(poolId, matchId),
     ]);
 
-    return participants.map((p) => ({
-      ...p,
-      hasSubmitted: p.participantId in allPicks,
-      pick: allPicks[p.participantId] ?? null,
-    }));
+    return participants.map((p) => {
+      const { token: _token, ...safe } = p;
+      return {
+        ...safe,
+        hasSubmitted: p.participantId in allPicks,
+        pick: allPicks[p.participantId] ?? null,
+      };
+    });
   }
 }
