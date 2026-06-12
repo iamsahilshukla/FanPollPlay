@@ -12,6 +12,10 @@ const mockDb = {
 
 const mockFirebase = { db: mockDb };
 
+function mockPoolSnap(data: Record<string, unknown>) {
+  return { exists: true, data: () => data };
+}
+
 describe('PoolsService', () => {
   let service: PoolsService;
 
@@ -63,6 +67,62 @@ describe('PoolsService', () => {
       });
 
       await expect(service.getPool('nonexistent')).rejects.toThrow('Pool not found');
+    });
+  });
+
+  describe('validatePasscode', () => {
+    it('returns true when passcode matches (case-insensitive)', async () => {
+      mockDb.collection.mockReturnValue({
+        doc: jest.fn().mockReturnValue({
+          get: jest.fn().mockResolvedValue(mockPoolSnap({ passcode: 'ABC123' })),
+        }),
+      });
+
+      const result = await service.validatePasscode('pool1', 'abc123');
+      expect(result).toBe(true);
+    });
+
+    it('returns false when passcode does not match', async () => {
+      mockDb.collection.mockReturnValue({
+        doc: jest.fn().mockReturnValue({
+          get: jest.fn().mockResolvedValue(mockPoolSnap({ passcode: 'ABC123' })),
+        }),
+      });
+
+      const result = await service.validatePasscode('pool1', 'WRONG1');
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('isAtCapacity', () => {
+    it('returns true for free pool at limit (15 participants)', async () => {
+      mockDb.collection.mockReturnValue({
+        doc: jest.fn().mockReturnValue({
+          get: jest.fn().mockResolvedValue(mockPoolSnap({ isPaid: false, participantCount: 15 })),
+        }),
+      });
+
+      expect(await service.isAtCapacity('pool1')).toBe(true);
+    });
+
+    it('returns false for free pool under limit', async () => {
+      mockDb.collection.mockReturnValue({
+        doc: jest.fn().mockReturnValue({
+          get: jest.fn().mockResolvedValue(mockPoolSnap({ isPaid: false, participantCount: 14 })),
+        }),
+      });
+
+      expect(await service.isAtCapacity('pool1')).toBe(false);
+    });
+
+    it('returns false for paid pool even when at or over limit', async () => {
+      mockDb.collection.mockReturnValue({
+        doc: jest.fn().mockReturnValue({
+          get: jest.fn().mockResolvedValue(mockPoolSnap({ isPaid: true, participantCount: 20 })),
+        }),
+      });
+
+      expect(await service.isAtCapacity('pool1')).toBe(false);
     });
   });
 });

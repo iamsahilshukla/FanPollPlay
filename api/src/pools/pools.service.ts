@@ -13,7 +13,7 @@ export interface PoolData {
   passcode: string;
   participantCount: number;
   isPaid: boolean;
-  createdAt: FirebaseFirestore.Timestamp;
+  createdAt: FirebaseFirestore.Timestamp | FirebaseFirestore.FieldValue;
 }
 
 export interface Pool extends PoolData {
@@ -48,7 +48,7 @@ export class PoolsService {
       passcode,
       participantCount: 0,
       isPaid: false,
-      createdAt: new Date(),
+      createdAt: FieldValue.serverTimestamp(),
     });
 
     return {
@@ -78,9 +78,9 @@ export class PoolsService {
   }
 
   async incrementParticipantCount(poolId: string): Promise<void> {
-    await this.firebase.db
-      .collection('pools')
-      .doc(poolId)
-      .update({ participantCount: FieldValue.increment(1) });
+    const ref = this.firebase.db.collection('pools').doc(poolId);
+    const snap = await ref.get();
+    if (!snap.exists) throw new NotFoundException('Pool not found');
+    await ref.update({ participantCount: FieldValue.increment(1) });
   }
 }
