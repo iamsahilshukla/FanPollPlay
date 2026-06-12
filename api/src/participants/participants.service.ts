@@ -19,7 +19,6 @@ export class ParticipantsService {
       .doc(poolId)
       .collection('members')
       .where('name', '==', name)
-      .orderBy('joinedAt', 'desc')
       .limit(1)
       .get();
 

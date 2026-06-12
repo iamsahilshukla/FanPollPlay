@@ -46,8 +46,9 @@ describe('AuthService - participant join', () => {
     ).rejects.toThrow(ForbiddenException);
   });
 
-  it('throws ForbiddenException when pool is at capacity', async () => {
+  it('throws ForbiddenException when pool is at capacity (new participant only)', async () => {
     mockPools.validatePasscode.mockResolvedValue(true);
+    mockParticipants.findByName.mockResolvedValue(null); // not a returning participant
     mockPools.isAtCapacity.mockResolvedValue(true);
 
     await expect(
@@ -57,7 +58,6 @@ describe('AuthService - participant join', () => {
 
   it('returns existing token for returning participant (does not create new record)', async () => {
     mockPools.validatePasscode.mockResolvedValue(true);
-    mockPools.isAtCapacity.mockResolvedValue(false);
     mockParticipants.findByName.mockResolvedValue({ participantId: 'p1', token: 'existing-uuid', name: 'Rahul' });
 
     const result = await service.joinPool({ poolId: 'pool1', name: 'Rahul', passcode: 'ABC123' });
