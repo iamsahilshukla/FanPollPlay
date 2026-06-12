@@ -11,7 +11,7 @@ import { ParticipantsModule } from '../participants/participants.module';
 @Module({
   imports: [
     forwardRef(() => PoolsModule),
-    ParticipantsModule,
+    forwardRef(() => ParticipantsModule),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
