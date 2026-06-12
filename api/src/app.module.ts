@@ -4,6 +4,7 @@ import { FirebaseModule } from './firebase/firebase.module';
 import { PoolsModule } from './pools/pools.module';
 import { ParticipantsModule } from './participants/participants.module';
 import { AuthModule } from './auth/auth.module';
+import { PicksModule } from './picks/picks.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { AuthModule } from './auth/auth.module';
     PoolsModule,
     ParticipantsModule,
     AuthModule,
+    PicksModule,
   ],
 })
 export class AppModule {}
