@@ -18,13 +18,15 @@ export class AdminJwtGuard implements CanActivate {
     }
 
     const token = authHeader.slice(7);
+    let payload: { sub: string; role: string };
     try {
-      const payload = this.jwt.verify(token, { secret: this.config.getOrThrow('JWT_SECRET') }) as { role: string };
-      if (payload.role !== 'admin') throw new UnauthorizedException('Not an admin token');
-      request.admin = payload;
-      return true;
+      payload = this.jwt.verify(token, { secret: this.config.getOrThrow('JWT_SECRET') }) as { sub: string; role: string };
     } catch {
       throw new UnauthorizedException('Invalid or expired admin token');
     }
+
+    if (payload.role !== 'admin') throw new UnauthorizedException('Not an admin token');
+    request.admin = payload;
+    return true;
   }
 }
