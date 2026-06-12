@@ -2,12 +2,16 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { FirebaseModule } from './firebase/firebase.module';
 import { PoolsModule } from './pools/pools.module';
+import { ParticipantsModule } from './participants/participants.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     FirebaseModule,
     PoolsModule,
+    ParticipantsModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

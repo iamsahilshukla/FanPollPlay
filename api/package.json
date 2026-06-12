@@ -70,7 +70,7 @@
       "^.+\\.(t|j)s$": "ts-jest"
     },
     "transformIgnorePatterns": [
-      "/node_modules/(?!(jose|jwks-rsa)/)"
+      "/node_modules/(?!(jose|jwks-rsa|uuid)/)"
     ],
     "collectCoverageFrom": [
       "**/*.(t|j)s"
