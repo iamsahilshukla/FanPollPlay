@@ -5,6 +5,7 @@ import { PoolsModule } from './pools/pools.module';
 import { ParticipantsModule } from './participants/participants.module';
 import { AuthModule } from './auth/auth.module';
 import { PicksModule } from './picks/picks.module';
+import { ScoresModule } from './scores/scores.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { PicksModule } from './picks/picks.module';
     ParticipantsModule,
     AuthModule,
     PicksModule,
+    ScoresModule,
   ],
 })
 export class AppModule {}
