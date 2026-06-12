@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
@@ -10,7 +10,7 @@ import { ParticipantsModule } from '../participants/participants.module';
 
 @Module({
   imports: [
-    PoolsModule,
+    forwardRef(() => PoolsModule),
     ParticipantsModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
