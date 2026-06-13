@@ -1,4 +1,5 @@
-import { Controller, Post, Get, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param, UseGuards, Req } from '@nestjs/common';
+import { Request } from 'express';
 import { PoolsService } from './pools.service';
 import { CreatePoolDto } from './dto/create-pool.dto';
 import { AdminJwtGuard } from '../auth/guards/admin-jwt.guard';
@@ -9,8 +10,14 @@ export class PoolsController {
 
   @Post()
   @UseGuards(AdminJwtGuard)
-  createPool(@Body() dto: CreatePoolDto) {
-    return this.pools.createPool(dto);
+  createPool(@Body() dto: CreatePoolDto, @Req() req: Request & { admin: { sub: string } }) {
+    return this.pools.createPool({ ...dto, adminPhone: req.admin.sub })
+  }
+
+  @Get()
+  @UseGuards(AdminJwtGuard)
+  listMyPools(@Req() req: Request & { admin: { sub: string } }) {
+    return this.pools.listPoolsByAdmin(req.admin.sub);
   }
 
   @Get(':poolId')

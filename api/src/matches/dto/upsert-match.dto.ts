@@ -1,4 +1,4 @@
-import { IsString, IsDateString, IsEnum, IsOptional, ValidateNested, IsInt, Min } from 'class-validator';
+import { IsString, IsDateString, IsEnum, IsOptional, ValidateNested, IsInt, Min, IsNumber } from 'class-validator';
 import { Type } from 'class-transformer';
 
 class MatchTeamDto {
@@ -42,4 +42,8 @@ export class UpsertMatchDto {
   @ValidateNested()
   @Type(() => PostDataDto)
   post?: PostDataDto;
+
+  @IsOptional()
+  @IsNumber()
+  externalId?: number;
 }

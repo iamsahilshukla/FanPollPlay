@@ -8,5 +8,6 @@ import { AuthModule } from '../auth/auth.module';
   imports: [forwardRef(() => PicksModule), forwardRef(() => AuthModule)],
   controllers: [ScoresController],
   providers: [ScoresService],
+  exports: [ScoresService],
 })
 export class ScoresModule {}

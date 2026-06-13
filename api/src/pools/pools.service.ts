@@ -36,7 +36,7 @@ export class PoolsService {
     ).join('');
   }
 
-  async createPool(dto: CreatePoolDto): Promise<{ poolId: string; passcode: string; shareableLink: string }> {
+  async createPool(dto: CreatePoolDto & { adminPhone: string }): Promise<{ poolId: string; passcode: string; shareableLink: string }> {
     const ref = this.firebase.db.collection('pools').doc();
     const passcode = this.generatePasscode();
     const frontendUrl = this.config.get('FRONTEND_URL') ?? 'http://localhost:3000';
@@ -56,6 +56,20 @@ export class PoolsService {
       passcode,
       shareableLink: `${frontendUrl}/pools/${ref.id}`,
     };
+  }
+
+  async listPoolsByAdmin(adminPhone: string): Promise<Pool[]> {
+    const snap = await this.firebase.db
+      .collection('pools')
+      .where('adminPhone', '==', adminPhone)
+      .get();
+    return snap.docs
+      .map(doc => ({ poolId: doc.id, ...(doc.data() as PoolData) }))
+      .sort((a, b) => {
+        const ta = (a.createdAt as FirebaseFirestore.Timestamp)?.toMillis?.() ?? 0;
+        const tb = (b.createdAt as FirebaseFirestore.Timestamp)?.toMillis?.() ?? 0;
+        return tb - ta;
+      });
   }
 
   async getPool(poolId: string): Promise<Pool> {
